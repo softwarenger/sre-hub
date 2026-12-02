@@ -1,0 +1,27 @@
+# SECENEK A - Kullanici projelerinin alarmlari (user-workload Alertmanager)
+# Kendi namespace'inizdeki alarmlari sre-hub'a yonlendirir. Cluster admin'in
+# "enableUserAlertmanagerConfig" ozelligini acmis olmasi gerekir.
+apiVersion: monitoring.coreos.com/v1beta1
+kind: AlertmanagerConfig
+metadata:
+  name: sre-hub
+  labels:
+    app: sre-hub
+spec:
+  route:
+    receiver: sre-hub
+    groupBy: ["alertname", "namespace"]
+    groupWait: 30s
+    groupInterval: 5m
+    repeatInterval: 4h
+  receivers:
+    - name: sre-hub
+      webhookConfigs:
+        - url: http://sre-hub:8080/api/v1/alerts/alertmanager
+          sendResolved: true
+          httpConfig:
+            authorization:
+              type: Bearer
+              credentials:
+                name: sre-hub-secret
+                key: SRE_HUB_API_TOKEN

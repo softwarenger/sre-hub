@@ -1,0 +1,16 @@
+# sre-hub'in kendi metriklerini OpenShift user-workload monitoring'e toplatir.
+# (Cluster'da user workload monitoring etkin olmali.)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: sre-hub
+  labels:
+    app: sre-hub
+spec:
+  selector:
+    matchLabels:
+      app: sre-hub
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: 30s

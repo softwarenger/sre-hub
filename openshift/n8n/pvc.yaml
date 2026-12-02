@@ -1,0 +1,13 @@
+# n8n ayar klasoru ve gecici dosyalar icin. Asil veri (workflow, credential, calisma
+# kayitlari) PostgreSQL'dedir.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: n8n-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  # storageClassName: <cluster'inizdaki storage class>  # bos birakilirsa varsayilan kullanilir

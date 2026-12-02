@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: n8n
+spec:
+  replicas: 1                 # Tek instance: PVC ReadWriteOnce ve n8n "regular" modda calisir
+  strategy:
+    type: Recreate            # Eski pod kapanmadan yenisi PVC'yi baglayamaz
+  selector:
+    matchLabels:
+      app: n8n
+  template:
+    metadata:
+      labels:
+        app: n8n
+    spec:
+      containers:
+        - name: n8n
+          image: mirror.gcr.io/n8nio/n8n:2.49.9   # Yerelde test edilen surum (Docker Hub aynasi: indirme limitine takilmaz)
+          ports:
+            - name: http
+              containerPort: 5678
+          envFrom:
+            - configMapRef:
+                name: n8n-config
+            - secretRef:
+                name: n8n-secret
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          startupProbe:          # Ilk acilista DB migration'lari surebilir
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:        # Veritabani baglantisini da kontrol eder
+            httpGet:
+              path: /healthz/readiness
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          # OpenShift "restricted-v2" SCC ile uyumlu (rastgele UID, root yok)
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: n8n-data

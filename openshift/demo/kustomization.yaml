@@ -1,0 +1,9 @@
+# DEMO: Yuk olusturup gercek CPU / memory alarmlarini tetikler.
+# Baslatma:  oc apply -k openshift/demo/
+# Durdurma:  oc delete -f openshift/demo/load.yaml      (alarmlar "resolved" olur, olaylar kapanir)
+# Tamamen:   oc delete -k openshift/demo/
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - alert-rules.yaml
+  - load.yaml

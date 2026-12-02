@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: sre-hub
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/srehub}
+    username: ${DB_USER:srehub}
+    password: ${DB_PASSWORD:srehub}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Sema Flyway ile yonetilir (src/main/resources/db/migration)
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true      # /actuator/health/liveness ve /readiness (OpenShift probe'lari icin)
+
+sre-hub:
+  # /api/** cagrilari icin zorunlu Bearer token (Alertmanager ve n8n bu token ile gelir)
+  api-token: ${SRE_HUB_API_TOKEN:}
+  # Disaridan erisilen adres (or. https://sre-hub-....apps.cluster). Mesajlardaki "Ustlen" ve "Panel"
+  # baglantilari bununla olusturulur; bos ise baglanti eklenmez.
+  public-url: ${SRE_HUB_PUBLIC_URL:}
+  notifications:
+    # Ilk olaydan sonra bu kadar beklenir; bu surede gelen olaylar namespace basina tek mesajda toplanir
+    batch-window: ${NOTIFY_BATCH_WINDOW:20s}
+  report:
+    # Gunluk SRE raporu (Spring cron: saniye dakika saat gun ay haftanin-gunu). "-" ise kapali.
+    cron: ${REPORT_CRON:0 0 9 * * *}
+    zone: ${REPORT_ZONE:Europe/Istanbul}
+  n8n:
+    # Bos birakilirsa n8n'e bildirim gonderilmez
+    webhook-url: ${N8N_WEBHOOK_URL:}
+    # n8n Webhook node'undaki "Header Auth" degeri (X-Webhook-Token basligi)
+    webhook-token: ${N8N_WEBHOOK_TOKEN:}
+    timeout: 5s

@@ -1,0 +1,9 @@
+target/
+.idea/
+*.iml
+.vscode/
+.env
+openshift/**/secret.yaml
+*.secret.env
+# Ortama ozel degerler (Route adresleri, e-posta); sablon: openshift-local.example/
+openshift-local/

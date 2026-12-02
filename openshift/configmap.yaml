@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sre-hub-config
+  labels:
+    app: sre-hub
+data:
+  # Sirketinizdeki PostgreSQL adresi (Crunchy, harici DB vb.)
+  DB_URL: jdbc:postgresql://postgresql:5432/srehub
+  # n8n'in cluster icindeki veya disaridaki webhook adresi
+  N8N_WEBHOOK_URL: http://n8n:5678/webhook/sre-hub
+  # sre-hub Route adresi: mesajlardaki "Ustlen" ve "Panel" baglantilari bununla olusturulur
+  # (oc get route sre-hub -o jsonpath='{.spec.host}'). Ornek deger: gercegi openshift-local/ katmaninda
+  # verilir (bkz. openshift-local.example/)
+  SRE_HUB_PUBLIC_URL: https://sre-hub.apps.example.com
+  # Bu surede gelen olay bildirimleri namespace basina tek mesajda toplanir
+  NOTIFY_BATCH_WINDOW: 20s
+  # Gunluk rapor: her gun 09:00 (Istanbul). Kapatmak icin "-"
+  REPORT_CRON: "0 0 9 * * *"
+  # Log saatleri Turkiye saatiyle yazilsin (olay kayitlari saat dilimli tutuldugu icin etkilenmez)
+  TZ: Europe/Istanbul

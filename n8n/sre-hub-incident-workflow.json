@@ -1,0 +1,111 @@
+{
+  "id": "srehubIncidentWf",
+  "name": "SRE Hub - Bildirimler (Zoom + E-posta)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sre-hub",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "SRE Hub Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "5f1c2b7e-8d3a-4c1e-9b6f-2a7d4e8c0001",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "srehubWebhook001",
+          "name": "SRE Hub Webhook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ZOOM_WEBHOOK_URL }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/plain",
+        "body": "={{ $json.body.title }}\n\n{{ $json.body.text }}",
+        "options": { "response": { "response": { "responseFormat": "text" } } }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Zoom",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        100
+      ],
+      "notes": "Mesaj metni sre-hub'da hazirlanir (title + text). Zoom Incoming Webhook duz metin yanit dondurur.",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "srehubZoomChat01",
+          "name": "Zoom Chat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_EMAIL_FROM }}",
+        "toEmail": "={{ $env.ALERT_EMAIL_TO }}",
+        "subject": "=[SRE Hub] {{ $json.body.title }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body.text }}\n\n-- SRE Hub",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "E-posta",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "smtp": {
+          "id": "srehubSmtpDev001",
+          "name": "SRE Hub SMTP"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "SRE Hub Webhook": {
+      "main": [
+        [
+          {
+            "node": "Zoom",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "E-posta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

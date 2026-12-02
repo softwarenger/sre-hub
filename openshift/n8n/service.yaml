@@ -1,0 +1,12 @@
+# sre-hub bu adrese bildirim gonderir: http://n8n:5678/webhook/sre-hub
+apiVersion: v1
+kind: Service
+metadata:
+  name: n8n
+spec:
+  selector:
+    app: n8n
+  ports:
+    - name: http
+      port: 5678
+      targetPort: http

@@ -1,0 +1,19 @@
+# n8n arayuzune tarayicidan erisim icin. Adres configmap.yaml'daki N8N_HOST ile ayni olmali.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: n8n
+  annotations:
+    # Istege bagli: arayuzu sadece sirket aginizdan erisilebilir yapin
+    # haproxy.router.openshift.io/ip_whitelist: "10.0.0.0/8 192.168.0.0/16"
+    haproxy.router.openshift.io/timeout: 120s
+spec:
+  # host: n8n-sre-tools.apps.CLUSTER_DOMAIN   # Bos birakilirsa OpenShift otomatik uretir
+  to:
+    kind: Service
+    name: n8n
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

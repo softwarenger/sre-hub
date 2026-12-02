@@ -1,0 +1,112 @@
+# DEMO: CPU'yu limitine kadar kullanan ve memory'nin ~%85'ini dolduran 3 is yuku.
+# Kaldirmak icin:  oc delete -k openshift/demo/
+# Memory, RAM tabanli emptyDir'e dosya yazilarak doldurulur (konteynerin memory'sine sayilir).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yuk-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: yuk-api }
+  template:
+    metadata:
+      labels: { app: yuk-api, demo: sre-hub-yuk }
+    spec:
+      containers:
+        - name: yuk
+          image: mirror.gcr.io/library/busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo "Memory dolduruluyor: ${FILL_MB} MB"
+              dd if=/dev/zero of=/fill/blob bs=1M count=${FILL_MB} 2>/dev/null
+              echo "CPU yuku basladi"
+              while true; do :; done
+          env:
+            - { name: FILL_MB, value: "440" }
+          volumeMounts:
+            - { name: fill, mountPath: /fill }
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: { drop: ["ALL"] }
+            seccompProfile: { type: RuntimeDefault }
+      volumes:
+        - name: fill
+          emptyDir: { medium: Memory, sizeLimit: 500Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yuk-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: yuk-worker }
+  template:
+    metadata:
+      labels: { app: yuk-worker, demo: sre-hub-yuk }
+    spec:
+      containers:
+        - name: yuk
+          image: mirror.gcr.io/library/busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              dd if=/dev/zero of=/fill/blob bs=1M count=${FILL_MB} 2>/dev/null
+              while true; do :; done
+          env:
+            - { name: FILL_MB, value: "440" }
+          volumeMounts:
+            - { name: fill, mountPath: /fill }
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: { drop: ["ALL"] }
+            seccompProfile: { type: RuntimeDefault }
+      volumes:
+        - name: fill
+          emptyDir: { medium: Memory, sizeLimit: 500Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yuk-batch
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: yuk-batch }
+  template:
+    metadata:
+      labels: { app: yuk-batch, demo: sre-hub-yuk }
+    spec:
+      containers:
+        - name: yuk
+          image: mirror.gcr.io/library/busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              dd if=/dev/zero of=/fill/blob bs=1M count=${FILL_MB} 2>/dev/null
+              while true; do :; done
+          env:
+            - { name: FILL_MB, value: "440" }
+          volumeMounts:
+            - { name: fill, mountPath: /fill }
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: { drop: ["ALL"] }
+            seccompProfile: { type: RuntimeDefault }
+      volumes:
+        - name: fill
+          emptyDir: { medium: Memory, sizeLimit: 500Mi }

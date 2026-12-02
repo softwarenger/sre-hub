@@ -1,0 +1,35 @@
+# Namespace'teki konteynerler CPU / memory limitinin %80'ini asinca alarm uretir.
+# OpenShift user-workload monitoring degerlendirir; alarmlar AlertmanagerConfig (sre-hub)
+# ile sre-hub'a gider. Demo disinda da kullanilabilir.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sre-hub-kaynak-alarmlari
+spec:
+  groups:
+    - name: kaynak-kullanimi
+      rules:
+        - alert: YuksekCPU
+          expr: |
+            sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{container!="", container!="POD"}[2m]))
+              /
+            sum by (namespace, pod, container) (kube_pod_container_resource_limits{resource="cpu"})
+              > 0.8
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CPU kullanimi limitin %80'ini asti"
+            description: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) CPU limitinin {{ $value | humanizePercentage }} kadarini kullaniyor."
+        - alert: YuksekMemory
+          expr: |
+            sum by (namespace, pod, container) (container_memory_working_set_bytes{container!="", container!="POD"})
+              /
+            sum by (namespace, pod, container) (kube_pod_container_resource_limits{resource="memory"})
+              > 0.8
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Memory kullanimi limitin %80'ini asti (OOMKill riski)"
+            description: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) memory limitinin {{ $value | humanizePercentage }} kadarini kullaniyor."

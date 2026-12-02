@@ -1,0 +1,17 @@
+# Sadece n8n cluster disindaysa gerekir. Alertmanager ve n8n ayni cluster'daysa
+# Service adresi (http://sre-hub.<namespace>.svc:8080) yeterlidir.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: sre-hub
+  labels:
+    app: sre-hub
+spec:
+  to:
+    kind: Service
+    name: sre-hub
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

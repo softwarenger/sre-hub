@@ -1,0 +1,31 @@
+# Ortama ozel degerler (Route adresleri, e-posta adresleri) bu katmanda verilir; depodaki
+# configmap'lerde yalnizca ornek degerler bulunur.
+#
+# Kurulum:
+#   1. Bu klasoru "openshift-local" olarak kopyalayin (o klasor git'e eklenmez):
+#        Copy-Item -Recurse openshift\local.example openshift\local
+#   2. Asagidaki degerleri doldurun. Route adresleri:
+#        oc get route sre-hub n8n -o custom-columns=AD:.metadata.name,ADRES:.spec.host
+#   3. sre-hub ve n8n'i birlikte uygulayin:
+#        oc apply -k openshift-local
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../openshift        # sre-hub
+  - ../openshift/n8n    # n8n
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: sre-hub-config
+    behavior: merge
+    literals:
+      - SRE_HUB_PUBLIC_URL=https://sre-hub.apps.example.com
+  - name: n8n-config
+    behavior: merge
+    literals:
+      - N8N_HOST=n8n.apps.example.com
+      - WEBHOOK_URL=https://n8n.apps.example.com/
+      # "Gorunen Ad <adres>"; adres, n8n'deki SMTP hesabinin gondermeye yetkili oldugu adres olmali
+      - ALERT_EMAIL_FROM=SRE Hub Alarm Merkezi <alerts@example.com>
+      # Birden fazla alici virgulle ayrilir
+      - ALERT_EMAIL_TO=oncall@example.com

@@ -1,0 +1,30 @@
+{
+  "version": "4",
+  "groupKey": "{}:{alertname=\"KubePodCrashLooping\"}",
+  "status": "resolved",
+  "receiver": "sre-hub",
+  "groupLabels": { "alertname": "KubePodCrashLooping" },
+  "commonLabels": { "alertname": "KubePodCrashLooping", "severity": "warning" },
+  "commonAnnotations": {},
+  "externalURL": "https://alertmanager.example.local",
+  "alerts": [
+    {
+      "status": "resolved",
+      "labels": {
+        "alertname": "KubePodCrashLooping",
+        "severity": "warning",
+        "namespace": "payments",
+        "pod": "payment-api-7d9f8c-x2k4p",
+        "container": "payment-api"
+      },
+      "annotations": {
+        "summary": "Pod surekli yeniden basliyor (CrashLoopBackOff)",
+        "description": "payments/payment-api-7d9f8c-x2k4p son 10 dakikada 5 kez yeniden basladi."
+      },
+      "startsAt": "2026-12-01T10:00:00Z",
+      "endsAt": "2026-12-01T10:12:00Z",
+      "generatorURL": "https://console-openshift-console.apps.example.local/monitoring",
+      "fingerprint": "demo-crashloop-001"
+    }
+  ]
+}

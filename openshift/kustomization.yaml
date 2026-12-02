@@ -1,0 +1,11 @@
+# Uygulama:  oc apply -k openshift/
+# Secret (sre-hub-secret / n8n-secret) burada YOK: bir kez scripts/generate-secrets.ps1 ile cluster'da
+# olusturulur; boylece "oc apply -k" gizli degerlere dokunmaz ve yerelde secret dosyasi tutulmaz.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - route.yaml
+  - servicemonitor.yaml

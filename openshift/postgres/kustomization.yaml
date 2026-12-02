@@ -1,0 +1,14 @@
+# Sirkette hazir PostgreSQL yoksa (or. Developer Sandbox) sre-hub ve n8n icin tek bir
+# PostgreSQL 17 kurar. "srehub" ve "n8n" veritabanlari ilk acilista olusturulur.
+# Sifreler sre-hub-secret ve n8n-secret'tan okunur; once onlari uygulayin:
+#   scripts/generate-secrets.ps1
+#   oc apply -k openshift/postgres/
+# Servis adi "postgresql": configmap'lerdeki varsayilan adreslerle uyumludur.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app: postgresql
+    includeSelectors: false
+resources:
+  - postgres.yaml
